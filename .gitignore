@@ -1,0 +1,13 @@
+# Daten werden nicht committet (Links stehen im README)
+data/*
+!data/.gitkeep
+
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+*.egg-info/
+build/
+dist/
+.DS_Store
+.vscode/
+.idea/
