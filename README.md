@@ -5,31 +5,31 @@
 | Full name | GitHub username |
 |---|---|
 | Johanna Bohling | Johanna261 |
-| TODO | TODO |
+| Ksenia VIbe | ksneiavibe12 |
 | TODO | TODO |
 | TODO | TODO |
 
-## Setup & Ausführung
+## Setup & Run
 
 ```bash
 conda env create -f environment.yml
 conda activate airbnb-sim
 pip install -e .
-python main.py   # erzeugt reports/graph1.png und reports/graph2_v0.png
+python main.py   # creates reports/graph1.png and reports/graph2_v0.png
 ```
 
-## Part 2 – Datensätze (Inside Airbnb)
+## Part 2 – Datasets (Inside Airbnb)
 
-Bitte herunterladen und unter genau diesen Namen in `data/` speichern:
+Please download the following files and save them in `data/` with exactly these names:
 
-| Datei in `data/` | Download-Link |
+| File in `data/` | Download link |
 |---|---|
-| TODO.csv.gz | TODO |
-| TODO.csv.gz | TODO |
+| `barcelona_2026-09-17_listings.csv.gz` | https://data.insideairbnb.com/spain/catalonia/barcelona/2026-09-17/data/listings.csv.gz |
+| `madrid_2026-09-17_listings.csv.gz` | https://data.insideairbnb.com/spain/comunidad-de-madrid/madrid/2026-09-17/data/listings.csv.gz |
 
-Danach `notebooks/part2.ipynb` ausführen → `reports/graph3.png`.
+Then run `notebooks/part2.ipynb` → creates `reports/graph3.png`.
 
-## Annahmen & Hinweise
+## Notes
 
-- Seed: 42 (in `main.py`)
-- TODO
+- Random seed: 42 (set in `main.py`)
+- Grid convention: `place_id = y * size + x`, with `y = 0` being the bottom row
