@@ -1,4 +1,4 @@
-# Daten werden nicht committet (Links stehen im README)
+# Data is not committed (download links are in the README)
 data/*
 !data/.gitkeep
 
@@ -11,3 +11,4 @@ dist/
 .DS_Store
 .vscode/
 .idea/
+.venv/

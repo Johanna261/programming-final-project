@@ -7,7 +7,7 @@ from final_project import City
 
 SEED = 42
 SIZE = 10
-STEPS = 180  # 15 Jahre
+STEPS = 180  # 15 years
 AREA_RATES = {0: (100, 200), 1: (50, 250), 2: (250, 350), 3: (150, 450)}
 
 REPORTS = Path(__file__).resolve().parent / "reports"
@@ -22,8 +22,8 @@ def main():
     for _ in range(STEPS):
         city.iterate()
 
-    # TODO (Member 4): Wealth berechnen, graph1.png speichern
-    # TODO (Member 3): graph2_v0.png speichern
+    # TODO (Member 4): compute wealth, save graph1.png
+    # TODO (Member 3): save graph2_v0.png
 
 
 if __name__ == "__main__":
