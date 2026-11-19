@@ -34,6 +34,13 @@ class Place:
         self.price = {0: 900 * self.rate}
 
     def update_occupancy(self):
-        # TODO (Member 1): self.occupancy
-        pass
-    
+        # Mean nightly rate of all places in the same area
+        area_rates = [p.rate for p in self.city.places if p.area == self.area]
+        area_mean = sum(area_rates) / len(area_rates)
+
+        # Above-average rate -> fewer booked days per month
+        if self.rate > area_mean:
+            self.occupancy = random.randint(5, 15)
+        else:
+            self.occupancy = random.randint(10, 20)
+            
