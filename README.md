@@ -5,9 +5,9 @@
 | Full name | GitHub username |
 |---|---|
 | Johanna Bohling | Johanna261 |
-| Ksenia VIbe | ksneiavibe12 |
-| TODO | TODO |
-| TODO | TODO |
+| Ksenia Vibe | kseniavibe12 |
+| Aitor Sanchez | aiitor05 | 
+| Eric Torne | ericote2005-lgtm | 
 
 ## Setup & Run
 
