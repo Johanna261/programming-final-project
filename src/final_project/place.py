@@ -8,9 +8,32 @@ class Place:
         self.city = city
 
     def setup(self):
-        # TODO (Member 1): self.neighbours, self.area, self.rate, self.price
-        pass
+        size = self.city.size
+        x = self.place_id % size    # column
+        y = self.place_id // size   # row (0 = bottom)
+
+        # Neighbours: all 8 surrounding cells that lie inside the grid
+        self.neighbours = []
+        for dy in [-1, 0, 1]:
+            for dx in [-1, 0, 1]:
+                if dx == 0 and dy == 0:
+                    continue  # skip the place itself
+                nx, ny = x + dx, y + dy
+                if 0 <= nx < size and 0 <= ny < size:
+                    self.neighbours.append(ny * size + nx)
+
+        # Area: 0 = bottom-left, 1 = bottom-right, 2 = top-left, 3 = top-right
+        half = size // 2
+        self.area = 2 * (y >= half) + (x >= half)
+
+        # Nightly rate drawn from the area's interval
+        low, high = self.city.area_rates[self.area]
+        self.rate = random.randint(low, high)
+
+        # Price history: initial sale price at step 0
+        self.price = {0: 900 * self.rate}
 
     def update_occupancy(self):
         # TODO (Member 1): self.occupancy
         pass
+    
