@@ -37,8 +37,19 @@ class City:
         return transactions
 
     def execute_transactions(self, transactions):
-        # TODO (Member 4)
-        pass
+        for bid in transactions:
+            buyer = self.hosts[bid["buyer_id"]]
+            seller = self.hosts[bid["seller_id"]]
+            place = self.places[bid["place_id"]]
+
+            seller.profits += bid["bid_price"]
+            buyer.profits -= bid["bid_price"]
+
+            buyer.assets.add(bid["place_id"])
+            seller.assets.remove(bid["place_id"])
+
+            place.host_id = bid["buyer_id"]
+            place.price[self.step] = bid["bid_price"]
 
     def clear_market(self):
         # TODO (Member 3)
