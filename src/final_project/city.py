@@ -15,8 +15,25 @@ class City:
         pass
 
     def approve_bids(self, bids):
-        # TODO (Member 4)
+        if not bids:
+            return []
+
+        df = pd.DataFrame(bids)
+        df = df.sort_values("spread", ascending=False)
+
+        sold_places = set()
+        buyers = set()
         transactions = []
+
+        for bid in df.to_dict("records"):
+            if bid["place_id"] in sold_places:
+                continue
+            if bid["buyer_id"] in buyers:
+                continue
+            sold_places.add(bid["place_id"])
+            buyers.add(bid["buyer_id"])
+            transactions.append(bid)
+
         return transactions
 
     def execute_transactions(self, transactions):
