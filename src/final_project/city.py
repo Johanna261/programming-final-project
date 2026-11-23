@@ -11,8 +11,17 @@ class City:
         self.step = 0
 
     def initialize(self):
-        # TODO (Member 3): self.places, self.hosts
-        pass
+        self.places = [
+            Place(pid, pid, self)
+            for pid in range(self.size * self.size)
+        ]
+        for place in self.places:
+            place.setup()
+
+        self.hosts = [
+            Host(place.place_id, place, self)
+            for place in self.places
+        ]
 
     def approve_bids(self, bids):
         if not bids:
@@ -52,11 +61,20 @@ class City:
             place.price[self.step] = bid["bid_price"]
 
     def clear_market(self):
-        # TODO (Member 3)
-        transactions = []
+        bids = []
+        for host in self.hosts:
+            bids.extend(host.make_bids())
+
+        transactions = self.approve_bids(bids)
+        if transactions:
+            self.execute_transactions(transactions)
         return transactions
 
     def iterate(self):
-        # TODO (Member 3)
         self.step += 1
+        for place in self.places:
+            place.update_occupancy()
+        for host in self.hosts:
+            host.update_profits()
         return self.clear_market()
+    
