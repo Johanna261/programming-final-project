@@ -1,8 +1,8 @@
 import random
 from pathlib import Path
-
+import pandas as pd
 import matplotlib.pyplot as plt
-
+from matplotlib.patches import Patch
 from final_project import City
 
 SEED = 42
@@ -22,7 +22,33 @@ def main():
     for _ in range(STEPS):
         city.iterate()
 
-    # TODO (Member 4): compute wealth, save graph1.png
+    # Wealth of each host: profits + most recent sale price of every property owned
+    rows = []
+    for host in city.hosts:
+        property_value = 0
+        for pid in host.assets:
+            place = city.places[pid]
+            property_value += place.price[max(place.price)]
+        rows.append({"host_id": host.host_id, "area": host.area, "wealth": host.profits + property_value})
+
+    df = pd.DataFrame(rows)
+    df = df.sort_values("wealth")
+
+    # One colour per area of origin
+    area_colors = {0: "tab:blue", 1: "tab:orange", 2: "tab:green", 3: "tab:red"}
+    df["color"] = df["area"].map(area_colors)
+
+    # graph1: one bar per host, sorted from the smallest to the largest wealth
+    plt.figure(figsize=(12, 5))
+    plt.bar(range(1, len(df) + 1), df["wealth"] / 1e6, color=df["color"])
+    plt.xlabel("Hosts (sorted by wealth)")
+    plt.ylabel("Wealth (million €)")
+    plt.title("Wealth of each host after 15 years")
+    legend = [Patch(color=c, label=f"Area {a}") for a, c in area_colors.items()]
+    plt.legend(handles=legend, title="Area of origin")
+    plt.savefig(REPORTS / "graph1.png", dpi=300)
+    plt.close()
+
     # TODO (Member 3): save graph2_v0.png
     steps_list = list(range(1, STEPS + 1))
     monthly_tx = [
