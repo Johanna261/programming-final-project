@@ -9,7 +9,7 @@ SEED = 42
 SIZE = 10
 STEPS = 180  # 15 years
 AREA_RATES = {0: (100, 200), 1: (50, 250), 2: (250, 350), 3: (150, 450)}
-
+USE_V1 = False # switch: False = original rule (graph1 + graph2_v0), True = rule change (graph2_v1)
 REPORTS = Path(__file__).resolve().parent / "reports"
 
 
@@ -18,38 +18,47 @@ def main():
     REPORTS.mkdir(exist_ok=True)
 
     city = City(SIZE, AREA_RATES)
+    city.use_v1 = USE_V1
     city.initialize()
     for _ in range(STEPS):
         city.iterate()
+    # graph1 (only with the original rule)
+    if not USE_V1:
+        # Wealth of each host: profits + most recent sale price of every property owned
+        rows = []
+        for host in city.hosts:
+            property_value = 0
+            for pid in host.assets:
+                place = city.places[pid]
+                property_value += place.price[max(place.price)]
+            rows.append({"host_id": host.host_id, "area": host.area, "wealth": host.profits + property_value})
 
-    # Wealth of each host: profits + most recent sale price of every property owned
-    rows = []
-    for host in city.hosts:
-        property_value = 0
-        for pid in host.assets:
-            place = city.places[pid]
-            property_value += place.price[max(place.price)]
-        rows.append({"host_id": host.host_id, "area": host.area, "wealth": host.profits + property_value})
+        df = pd.DataFrame(rows)
+        df = df.sort_values("wealth")
 
-    df = pd.DataFrame(rows)
-    df = df.sort_values("wealth")
+        # One colour per area of origin
+        area_colors = {0: "tab:blue", 1: "tab:orange", 2: "tab:green", 3: "tab:red"}
+        df["color"] = df["area"].map(area_colors)
 
-    # One colour per area of origin
-    area_colors = {0: "tab:blue", 1: "tab:orange", 2: "tab:green", 3: "tab:red"}
-    df["color"] = df["area"].map(area_colors)
+        # One bar per host, sorted from the smallest to the largest wealth
+        plt.figure(figsize=(12, 5))
+        plt.bar(range(1, len(df) + 1), df["wealth"] / 1e6, color=df["color"])
+        plt.xlabel("Hosts (sorted by wealth)")
+        plt.ylabel("Wealth (million €)")
+        plt.title("Wealth of each host after 15 years")
+        legend = [Patch(color=c, label=f"Area {a}") for a, c in area_colors.items()]
+        plt.legend(handles=legend, title="Area of origin")
+        plt.savefig(REPORTS / "graph1.png", dpi=300)
+        plt.close()
 
-    # graph1: one bar per host, sorted from the smallest to the largest wealth
-    plt.figure(figsize=(12, 5))
-    plt.bar(range(1, len(df) + 1), df["wealth"] / 1e6, color=df["color"])
-    plt.xlabel("Hosts (sorted by wealth)")
-    plt.ylabel("Wealth (million €)")
-    plt.title("Wealth of each host after 15 years")
-    legend = [Patch(color=c, label=f"Area {a}") for a, c in area_colors.items()]
-    plt.legend(handles=legend, title="Area of origin")
-    plt.savefig(REPORTS / "graph1.png", dpi=300)
-    plt.close()
+    
+    if USE_V1:
+        graph2_name = "graph2_v1.png"
+        model_label = "Rule Change: Local Preference"
+    else:
+        graph2_name = "graph2_v0.png"
+        model_label = "Baseline Model"
 
-    # TODO (Member 3): save graph2_v0.png
     steps_list = list(range(1, STEPS + 1))
     monthly_tx = [
         sum(1 for p in city.places if step in p.price)
@@ -63,7 +72,7 @@ def main():
     ax1.bar(range(1, len(counts) + 1), counts, color="#1f77b4", width=0.8)
     ax1.set_xlabel("Host Rank (sorted by properties owned)")
     ax1.set_ylabel("Properties Owned")
-    ax1.set_title("Final Property Concentration After 15 Years (Baseline Model)", fontsize=13, fontweight="bold")
+    ax1.set_title(f"Final Property Concentration After 15 Years ({model_label})", fontsize=13, fontweight="bold")
     ax1.grid(True, alpha=0.3)
 
     # Bottom panel: Monthly sales over 180 months (transaction freeze)
@@ -74,7 +83,7 @@ def main():
     ax2.grid(True, alpha=0.3)
 
     plt.tight_layout()
-    plt.savefig(REPORTS / "graph2_v0.png", dpi=300)
+    plt.savefig(REPORTS / graph2_name, dpi=300)
     plt.close()
 
 if __name__ == "__main__":
